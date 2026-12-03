@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 对话</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+  <main class="app">
+    <section id="messages" class="messages" aria-live="polite">
+      <div class="empty">你好！输入消息开始对话。</div>
+    </section>
+    <form id="chat-form" class="composer">
+      <div id="copy-status" class="copy-status" role="status" hidden></div>
+      <textarea id="input" autofocus rows="2" placeholder="输入消息，按 Enter 发送（Shift + Enter 换行）" required></textarea>
+      <button id="send" type="submit">发送</button>
+    </form>
+  </main>
+  <script src="/app.js"></script>
+</body>
+
+</html>
