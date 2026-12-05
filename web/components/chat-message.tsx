@@ -1,5 +1,6 @@
 import { Check, Copy, PencilLine, RotateCw } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Streamdown } from 'streamdown'
 import type { Message } from '../hooks/use-chat-messages'
 import { useCopy } from '../hooks/use-copy'
 import { cn } from '../utils/cn'
@@ -43,6 +44,7 @@ export function ChatMessage({
   thinking,
   canRetry,
   sending,
+  isAnimating,
   onEdit,
   onRetry,
 }: {
@@ -50,6 +52,7 @@ export function ChatMessage({
   thinking: boolean
   canRetry: boolean
   sending: boolean
+  isAnimating: boolean
   onEdit: () => void
   onRetry: () => void
 }) {
@@ -74,8 +77,17 @@ export function ChatMessage({
             思考中
             <span className="thinking-dots" aria-hidden="true" />
           </span>
+        ) : message.role === 'assistant' ? (
+          <Streamdown
+            className="wrap-anywhere"
+            controls={false}
+            isAnimating={isAnimating}
+            mode={isAnimating ? 'streaming' : 'static'}
+          >
+            {message.content || '已停止'}
+          </Streamdown>
         ) : (
-          message.content || '已停止'
+          message.content
         )}
       </div>
       <div

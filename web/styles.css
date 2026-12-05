@@ -1,14 +1,19 @@
 @import "tailwindcss";
 
+@source "../node_modules/streamdown/dist/*.js";
+
 @theme {
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --container-content: min(820px, calc(100% - 32px));
 
   --color-background: #f1f5f9;
+  --color-border: var(--color-surface-border);
+  --color-foreground: var(--color-muted-foreground);
   --color-surface: var(--color-white);
   --color-surface-border: var(--color-slate-200);
   --color-muted: var(--color-slate-100);
   --color-muted-foreground: var(--color-slate-800);
+  --color-sidebar: var(--color-muted);
   --color-placeholder-foreground: var(--color-slate-400);
   --color-action-foreground: var(--color-white);
   --color-action: var(--color-slate-400);

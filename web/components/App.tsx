@@ -117,6 +117,9 @@ export function App() {
                 thinking={sending && index === messages.length - 1 && message.content === ''}
                 canRetry={index > 0 && message.role === 'assistant'}
                 sending={sending}
+                isAnimating={
+                  sending && index === messages.length - 1 && message.role === 'assistant'
+                }
                 onEdit={() => editMessage(index)}
                 onRetry={() => void retryMessage(index)}
               />
