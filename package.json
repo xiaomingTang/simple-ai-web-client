@@ -11,7 +11,7 @@
     "start": "node dist/server/index.js",
     "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "node --watch --watch-preserve-output --experimental-strip-types server/index.ts --no-startup-log",
-    "dev:web": "vite"
+    "dev:web": "vite --host 0.0.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
