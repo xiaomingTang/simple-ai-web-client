@@ -62,3 +62,6 @@ Tailwind CSS 通过 `@tailwindcss/vite` 集成，样式入口为 `web/styles.css
 `tailwind.config.js` 或 `postcss.config.js`。
 内容区域宽度由主题变量 `--container-content` 控制，可通过 `w-content` 使用。
 颜色也在该文件中以用途定义，例如 `bg-primary`、`text-primary-foreground` 和 `border-input-border`。
+
+前端可从 `@mui/material` 引入 MUI 组件；MUI 使用 Emotion 处理样式。应用入口已配置
+`NiceModal.Provider`，可以通过 `@ebay/nice-modal-react` 管理弹窗。
