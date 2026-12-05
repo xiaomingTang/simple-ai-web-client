@@ -213,5 +213,7 @@ const server = createServer(async (request, response) => {
 })
 
 server.listen(port, () => {
-  console.log(`AI chat is running at http://localhost:${port}`)
+  if (!process.argv.includes('--no-startup-log')) {
+    console.log(`AI chat is running at http://localhost:${port}`)
+  }
 })

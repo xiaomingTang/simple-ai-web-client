@@ -10,7 +10,7 @@
     "lint": "biome check .",
     "start": "node dist/server/index.js",
     "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:server": "node --watch --watch-preserve-output --experimental-strip-types server/index.ts",
+    "dev:server": "node --watch --watch-preserve-output --experimental-strip-types server/index.ts --no-startup-log",
     "dev:web": "vite"
   },
   "devDependencies": {
