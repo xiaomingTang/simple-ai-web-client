@@ -4,8 +4,10 @@ import { streamRequest } from '../api/stream-request'
 type Role = 'user' | 'assistant'
 export type Message = { id: number; role: Role; content: string }
 
+const initMessages: Message[] = [{ id: 0, role: 'assistant', content: '跟我聊聊吧' }]
+
 export function useChatMessages() {
-  const [messages, setMessages] = useState<Message[]>([])
+  const [messages, setMessages] = useState<Message[]>(initMessages)
   const [sending, setSending] = useState(false)
   const nextId = useRef(0)
 
