@@ -2,12 +2,12 @@ import './load-env.ts'
 
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { extname, join, normalize } from 'node:path'
+import { dirname, extname, join, normalize } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { parseRequestBody, RequestBodyError } from './parse-request-body.ts'
 
-const root = process.cwd()
-const webDir = join(root, 'dist', 'web')
+const webDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'web')
 
 const port = Number(process.env.PORT ?? 3000)
 const baseUrl = (process.env.AI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '')

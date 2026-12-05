@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run check && vite build && tsc -p server/tsconfig.json",
+    "build": "npm run check && vite build && node esbuild.config.mjs",
     "check": "tsc -b",
     "format": "biome format --write .",
     "lint": "biome check .",
@@ -21,6 +21,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
+    "esbuild": "^0.27.3",
     "tailwindcss": "^4.3.5",
     "typescript": "latest",
     "vite": "^8.4.1"

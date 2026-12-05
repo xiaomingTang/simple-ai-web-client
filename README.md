@@ -4,7 +4,7 @@
 
 - `web/`：React + TypeScript + Tailwind CSS 4 前端。
 - `server/`：Node.js API provider，负责代理 AI 请求和提供生产环境静态资源。
-- `dist/web/`、`dist/server/`：生产构建产物。
+- `dist/web/`、`dist/server/index.js`：生产构建产物；服务端入口已打包所需依赖。
 - `biome.json`：统一格式化、导入排序和代码检查配置。
 - `.vscode/`：Biome、Tailwind CSS 和 TypeScript 编辑器配置。
 
@@ -27,6 +27,9 @@
    ```
 
 4. 打开 http://localhost:3000，点击右上角设置，填写 API Key 和 AI 模型并保存。
+
+构建完成后，`dist/` 可单独复制到 Node.js 22.18 或更高版本的环境运行
+（执行 `node server/index.js`，工作目录下可放置 `.env`）。不需要在目标环境安装 npm 依赖。
 
 API Key 和模型仅保存在当前浏览器的本地存储中，不从服务端或环境变量读取。每次对话时，浏览器会将它们发送给服务端，服务端仅用于代理该次 AI 请求；远程部署时请使用 HTTPS，并注意同源脚本可以读取本地存储。
 
