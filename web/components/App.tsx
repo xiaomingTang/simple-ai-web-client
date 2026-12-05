@@ -13,6 +13,7 @@ export function App() {
   const [input, setInput] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
   const messageContainer = useRef<HTMLElement>(null)
+  const shouldAutoScroll = useRef(true)
 
   useEffect(() => {
     textarea.current?.focus()
@@ -20,8 +21,8 @@ export function App() {
 
   useEffect(() => {
     const container = messageContainer.current
-    if (messages.length > 0 && container) {
-      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+    if (messages.length > 0 && container && shouldAutoScroll.current) {
+      container.scrollTop = container.scrollHeight
     }
   }, [messages])
 
@@ -73,7 +74,15 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-dvh w-content flex-col">
-      <main ref={messageContainer} className="min-h-0 flex-1 overflow-y-auto pt-4">
+      <main
+        ref={messageContainer}
+        className="min-h-0 flex-1 overflow-y-auto pt-4"
+        onScroll={(event) => {
+          const container = event.currentTarget
+          shouldAutoScroll.current =
+            container.scrollHeight - container.clientHeight - container.scrollTop <= 2
+        }}
+      >
         <section
           className={cn(
             'min-h-full p-4 sm:p-8',
