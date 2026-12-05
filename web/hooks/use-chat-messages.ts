@@ -12,34 +12,63 @@ const initMessages: Message[] = [{ id: 0, role: 'assistant', content: '跟我聊
 export function useChatMessages() {
   const [messages, setMessages] = useState<Message[]>(initMessages)
   const [sending, setSending] = useState(false)
-  const nextId = useRef(0)
+  const nextId = useRef(1)
+  const activeRequest = useRef<AbortController | null>(null)
 
-  async function sendMessage(content: string) {
+  async function sendMessage(content: string, onStart: () => void) {
+    if (activeRequest.current) {
+      return
+    }
     const userMessage = { id: nextId.current++, role: 'user' as const, content }
+    await generateResponse([...messages, userMessage], onStart)
+  }
+
+  async function retryMessage(index: number) {
+    if (activeRequest.current || messages[index]?.role !== 'assistant' || index === 0) {
+      return
+    }
+    await generateResponse(messages.slice(0, index))
+  }
+
+  async function generateResponse(nextMessages: Message[], onStart?: () => void) {
+    const controller = new AbortController()
+    activeRequest.current = controller
     const assistantId = nextId.current++
-    const nextMessages = [...messages, userMessage]
+    let assistantContent = ''
+    let started = false
 
     try {
       let settings = readSettings()
       if (!settings.apiKey.trim() || !settings.model.trim()) {
         toast.error('请先在设置中填写 API Key 和 AI 模型。')
-        await openSettingsDialog(readSettings())
+        await openSettingsDialog(settings)
         settings = readSettings()
         if (!settings.apiKey.trim() || !settings.model.trim()) {
-          throw new Error('读取不到 API Key 或 AI 模型')
+          toast.error('未发送请求，请先填写 API Key 和 AI 模型。')
+          return
         }
       }
       const { apiKey, model } = settings
 
-      setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '思考中…' }])
+      started = true
       setSending(true)
-      let assistantContent = ''
+      setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '' }])
+      onStart?.()
+
       const response = streamRequest('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages, apiKey, model }),
+        body: JSON.stringify({
+          messages: nextMessages.filter((message) => message.content),
+          apiKey,
+          model,
+        }),
+        signal: controller.signal,
       })
       for await (const data of response) {
+        if (controller.signal.aborted) {
+          break
+        }
         if (data === '[DONE]') {
           continue
         }
@@ -47,31 +76,46 @@ export function useChatMessages() {
         if (chunk.error) {
           throw new Error(chunk.error)
         }
-        assistantContent += chunk.content || ''
+        if (!chunk.content) {
+          continue
+        }
+        assistantContent += chunk.content
         setMessages([
           ...nextMessages,
           { id: assistantId, role: 'assistant', content: assistantContent },
         ])
       }
-      if (!assistantContent) {
+      if (!controller.signal.aborted && !assistantContent) {
         throw new Error('AI 没有返回内容。')
       }
     } catch (error) {
-      setMessages([
-        ...nextMessages,
-        {
-          id: assistantId,
-          role: 'assistant',
-          content: error instanceof Error ? error.message : '请求失败',
-        },
-      ])
+      if (!started) {
+        console.error('准备请求失败', error)
+        toast.error(error instanceof Error ? error.message : '准备请求失败')
+      } else if (!controller.signal.aborted) {
+        setMessages([
+          ...nextMessages,
+          {
+            id: assistantId,
+            role: 'assistant',
+            content: error instanceof Error ? error.message : '请求失败',
+          },
+        ])
+      }
     } finally {
-      setSending(false)
+      activeRequest.current = null
+      if (started) {
+        setSending(false)
+      }
     }
   }
 
+  function stopMessage() {
+    activeRequest.current?.abort()
+  }
+
   function editMessage(index: number) {
-    if (sending) {
+    if (activeRequest.current) {
       return
     }
     const message = messages[index]
@@ -82,5 +126,5 @@ export function useChatMessages() {
     return message.content
   }
 
-  return { messages, sending, sendMessage, editMessage }
+  return { messages, sending, sendMessage, retryMessage, stopMessage, editMessage }
 }

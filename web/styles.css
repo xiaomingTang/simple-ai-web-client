@@ -22,6 +22,27 @@
   --color-focus-ring: var(--color-blue-200);
 }
 
+@keyframes thinking-dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75%,
+  100% {
+    content: "...";
+  }
+}
+
+.thinking-dots::after {
+  content: "";
+  animation: thinking-dots 1.2s steps(1, end) infinite;
+}
+
 @layer base {
   html {
     color-scheme: light;

@@ -1,4 +1,4 @@
-import { SettingsIcon } from 'lucide-react'
+import { SettingsIcon, Square } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useChatMessages } from '../hooks/use-chat-messages'
 import { cn } from '../utils/cn'
@@ -9,7 +9,14 @@ import { CornerButton } from './corner-button'
 import { openSettingsDialog } from './settings-dialog'
 
 export function App() {
-  const { messages, sending, sendMessage, editMessage: restoreMessage } = useChatMessages()
+  const {
+    messages,
+    sending,
+    sendMessage,
+    retryMessage,
+    stopMessage,
+    editMessage: restoreMessage,
+  } = useChatMessages()
   const [input, setInput] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
   const messageContainer = useRef<HTMLElement>(null)
@@ -67,8 +74,9 @@ export function App() {
       return
     }
 
-    setInput('')
-    await sendMessage(content)
+    await sendMessage(content, () => {
+      setInput((current) => (current === input ? '' : current))
+    })
     textarea.current?.focus({ preventScroll: true })
   }
 
@@ -103,7 +111,15 @@ export function App() {
             </div>
           ) : (
             messages.map((message, index) => (
-              <ChatMessage key={message.id} message={message} onEdit={() => editMessage(index)} />
+              <ChatMessage
+                key={message.id}
+                message={message}
+                thinking={sending && index === messages.length - 1 && message.content === ''}
+                canRetry={index > 0 && message.role === 'assistant'}
+                sending={sending}
+                onEdit={() => editMessage(index)}
+                onRetry={() => void retryMessage(index)}
+              />
             ))
           )}
         </section>
@@ -140,10 +156,19 @@ export function App() {
               'rounded-md bg-primary px-4 text-primary-foreground transition',
               'hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60',
             )}
-            type="submit"
-            disabled={sending}
+            type={sending ? 'button' : 'submit'}
+            aria-label={sending ? '停止生成' : '发送'}
+            title={sending ? '停止生成' : '发送'}
+            onClick={
+              sending
+                ? (event) => {
+                    event.preventDefault()
+                    stopMessage()
+                  }
+                : undefined
+            }
           >
-            发送
+            {sending ? <Square className="size-4 fill-current" aria-hidden="true" /> : '发送'}
           </button>
         </form>
       </footer>

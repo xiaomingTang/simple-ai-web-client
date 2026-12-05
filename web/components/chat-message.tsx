@@ -1,4 +1,4 @@
-import { Check, Copy, PencilLine } from 'lucide-react'
+import { Check, Copy, PencilLine, RotateCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import type { Message } from '../hooks/use-chat-messages'
 import { useCopy } from '../hooks/use-copy'
@@ -38,7 +38,21 @@ function CopyButton({ content }: { content: string }) {
   )
 }
 
-export function ChatMessage({ message, onEdit }: { message: Message; onEdit: () => void }) {
+export function ChatMessage({
+  message,
+  thinking,
+  canRetry,
+  sending,
+  onEdit,
+  onRetry,
+}: {
+  message: Message
+  thinking: boolean
+  canRetry: boolean
+  sending: boolean
+  onEdit: () => void
+  onRetry: () => void
+}) {
   return (
     <article
       className={cn(
@@ -55,7 +69,14 @@ export function ChatMessage({ message, onEdit }: { message: Message; onEdit: () 
             : 'bg-muted text-muted-foreground',
         )}
       >
-        {message.content}
+        {thinking ? (
+          <span className="whitespace-nowrap" role="status" aria-label="思考中">
+            思考中
+            <span className="thinking-dots" aria-hidden="true" />
+          </span>
+        ) : (
+          message.content || '已停止'
+        )}
       </div>
       <div
         className={cn(
@@ -78,11 +99,29 @@ export function ChatMessage({ message, onEdit }: { message: Message; onEdit: () 
             aria-label="编辑消息"
             title="编辑消息"
             onClick={onEdit}
+            disabled={sending}
           >
             <PencilLine className="size-4" aria-hidden="true" />
           </button>
         )}
-        <CopyButton content={message.content} />
+        {message.content && <CopyButton content={message.content} />}
+        {canRetry && (
+          <button
+            className={cn(
+              'inline-flex size-7 items-center justify-center p-2',
+              'rounded bg-surface',
+              'hover:bg-action focus-visible:bg-action hover:text-action-foreground focus-visible:text-action-foreground',
+              'disabled:cursor-not-allowed disabled:opacity-50',
+            )}
+            type="button"
+            aria-label="重新生成"
+            title="重新生成"
+            onClick={onRetry}
+            disabled={sending}
+          >
+            <RotateCw className="size-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </article>
   )

@@ -53,6 +53,25 @@ async function handleChat(
   request: import('node:http').IncomingMessage,
   response: import('node:http').ServerResponse,
 ): Promise<void> {
+  const controller = new AbortController()
+  const abortOnDisconnect = () => {
+    if (!response.writableEnded) {
+      controller.abort()
+    }
+  }
+  response.on('close', abortOnDisconnect)
+  try {
+    await streamChat(request, response, controller.signal)
+  } finally {
+    response.off('close', abortOnDisconnect)
+  }
+}
+
+async function streamChat(
+  request: import('node:http').IncomingMessage,
+  response: import('node:http').ServerResponse,
+  signal: AbortSignal,
+): Promise<void> {
   const { apiKey, model, messages } = await parseRequestBody(request, chatRequestSchema)
 
   const upstream = await fetch(`${baseUrl}/chat/completions`, {
@@ -62,6 +81,7 @@ async function handleChat(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ model, messages, stream: true }),
+    signal,
   })
 
   if (!upstream.ok) {
@@ -118,9 +138,12 @@ async function handleChat(
     }
     response.write('data: [DONE]\n\n')
   } catch (error) {
-    console.error(error)
-    response.write(`data: ${JSON.stringify({ error: '读取 AI 响应流时失败。' })}\n\n`)
+    if (!signal.aborted) {
+      console.error(error)
+      response.write(`data: ${JSON.stringify({ error: '读取 AI 响应流时失败。' })}\n\n`)
+    }
   } finally {
+    reader.releaseLock()
     response.end()
   }
 }
@@ -169,6 +192,9 @@ const server = createServer(async (request, response) => {
     }
     sendJson(response, 405, { error: 'Method not allowed' })
   } catch (error) {
+    if (response.destroyed) {
+      return
+    }
     if (error instanceof RequestBodyError) {
       sendJson(response, 400, { error: error.message })
       return
