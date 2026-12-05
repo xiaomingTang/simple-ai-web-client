@@ -7,18 +7,17 @@ import { ChatMessage } from './chat-message'
 export function App() {
   const { messages, sending, sendMessage, editMessage: restoreMessage } = useChatMessages()
   const [input, setInput] = useState('')
-  const messagesEnd = useRef<HTMLDivElement>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
   const messageContainer = useRef<HTMLElement>(null)
-  const footer = useRef<HTMLElement>(null)
 
   useEffect(() => {
     textarea.current?.focus()
   }, [])
 
   useEffect(() => {
-    if (messages.length > 0) {
-      messagesEnd.current?.scrollIntoView({ behavior: 'smooth' })
+    const container = messageContainer.current
+    if (messages.length > 0 && container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
     }
   }, [messages])
 
@@ -31,29 +30,6 @@ export function App() {
     element.style.height = 'auto'
     element.style.height = `${Math.min(element.scrollHeight, 218)}px`
   }, [input])
-
-  useEffect(() => {
-    const footerElement = footer.current
-    const messageElement = messageContainer.current
-    if (!footerElement || !messageElement) {
-      return
-    }
-
-    const updateFooterHeight = () => {
-      messageElement.style.setProperty(
-        '--chat-footer-height',
-        `${footerElement.getBoundingClientRect().height}px`,
-      )
-    }
-    const observer = new ResizeObserver(updateFooterHeight)
-    observer.observe(footerElement)
-    updateFooterHeight()
-
-    return () => {
-      observer.disconnect()
-      messageElement.style.removeProperty('--chat-footer-height')
-    }
-  }, [])
 
   useEffect(() => {
     function focusInput(event: KeyboardEvent) {
@@ -92,17 +68,11 @@ export function App() {
   }
 
   return (
-    <>
-      <main
-        ref={messageContainer}
-        className={cn(
-          'mx-auto flex flex-col',
-          'min-h-dvh w-content pt-4 [--chat-footer-height:5.25rem] pb-[calc(var(--chat-footer-height)+8px)]',
-        )}
-      >
+    <div className="mx-auto flex h-dvh w-content flex-col">
+      <main ref={messageContainer} className="min-h-0 flex-1 overflow-y-auto pt-4">
         <section
           className={cn(
-            'flex-1 p-4 sm:p-8',
+            'min-h-full p-4 sm:p-8',
             'rounded-md border border-surface-border bg-surface shadow-sm',
           )}
           aria-live="polite"
@@ -116,17 +86,9 @@ export function App() {
               <ChatMessage key={message.id} message={message} onEdit={() => editMessage(index)} />
             ))
           )}
-          <div ref={messagesEnd} />
         </section>
       </main>
-      <footer
-        ref={footer}
-        className={cn(
-          'fixed bottom-0 left-1/2 z-10 -translate-x-1/2',
-          'w-content py-2',
-          'rounded-t-md backdrop-blur',
-        )}
-      >
+      <footer className="shrink-0 py-2">
         <form className="relative flex items-stretch gap-2" onSubmit={submit}>
           <textarea
             ref={textarea}
@@ -165,6 +127,6 @@ export function App() {
           </button>
         </form>
       </footer>
-    </>
+    </div>
   )
 }
