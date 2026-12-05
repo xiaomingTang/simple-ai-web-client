@@ -93,7 +93,7 @@ export function App() {
           <textarea
             ref={textarea}
             className={cn(
-              'min-h-16 min-w-0 flex-1 resize-none overflow-y-auto px-3 py-2.5',
+              'min-h-16 min-w-0 flex-1 resize-none overflow-y-auto px-3 py-2.5 max-sm:max-h-33',
               'rounded-md leading-6 outline-1 -outline-offset-1 outline-input-border',
               'focus:outline-focus focus:ring-2 focus:ring-focus-ring',
             )}
