@@ -59,7 +59,9 @@ export function ChatMessage({ message, onEdit }: { message: Message; onEdit: () 
       </div>
       <div
         className={cn(
-          'sticky bottom-(--chat-footer-height) z-10 flex w-max gap-1 mt-1',
+          'sticky z-10 flex w-max gap-1 mt-1',
+          'bottom-1',
+          message.role === 'user' ? 'mr-1' : 'ml-1',
           'rounded opacity-0 transition-opacity',
           'group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100',
           message.role === 'user' && 'ml-auto',
