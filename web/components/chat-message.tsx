@@ -1,0 +1,87 @@
+import { Check, Copy, PencilLine } from 'lucide-react'
+import toast from 'react-hot-toast'
+import type { Message } from '../hooks/use-chat-messages'
+import { useCopy } from '../hooks/use-copy'
+import { cn } from '../utils/cn'
+
+function CopyButton({ content }: { content: string }) {
+  const { copy, isCopy } = useCopy()
+
+  async function copyMessage() {
+    try {
+      await copy(content)
+      toast.dismiss('copy-error')
+    } catch (error) {
+      console.error('复制消息失败', error)
+      toast.error('复制失败，请检查剪贴板权限。', { id: 'copy-error' })
+    }
+  }
+
+  return (
+    <button
+      className={cn(
+        'inline-flex size-7 items-center justify-center p-2',
+        'rounded bg-surface',
+        'hover:bg-action focus-visible:bg-action hover:text-action-foreground focus-visible:text-action-foreground',
+      )}
+      type="button"
+      aria-label={isCopy ? '已复制' : '复制消息'}
+      title={isCopy ? '已复制' : '复制消息'}
+      onClick={copyMessage}
+    >
+      {isCopy ? (
+        <Check className="size-4" aria-hidden="true" />
+      ) : (
+        <Copy className="size-4" aria-hidden="true" />
+      )}
+    </button>
+  )
+}
+
+export function ChatMessage({ message, onEdit }: { message: Message; onEdit: () => void }) {
+  return (
+    <article
+      className={cn(
+        'group relative my-3 w-fit max-w-[90%] md:max-w-[80%] hover:z-10 focus-within:z-10',
+        message.role === 'user' && 'ml-auto',
+      )}
+    >
+      <div
+        className={cn(
+          'rounded-md px-4 py-3',
+          'whitespace-pre-wrap wrap-break-word leading-relaxed',
+          message.role === 'user'
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-muted text-muted-foreground',
+        )}
+      >
+        {message.content}
+      </div>
+      <div
+        className={cn(
+          'sticky bottom-(--chat-footer-height) z-10 flex w-max gap-1 mt-1',
+          'rounded opacity-0 transition-opacity',
+          'group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100',
+          message.role === 'user' && 'ml-auto',
+        )}
+      >
+        {message.role === 'user' && (
+          <button
+            className={cn(
+              'inline-flex size-7 items-center justify-center p-2',
+              'rounded bg-surface',
+              'hover:bg-action focus-visible:bg-action hover:text-action-foreground focus-visible:text-action-foreground',
+            )}
+            type="button"
+            aria-label="编辑消息"
+            title="编辑消息"
+            onClick={onEdit}
+          >
+            <PencilLine className="size-4" aria-hidden="true" />
+          </button>
+        )}
+        <CopyButton content={message.content} />
+      </div>
+    </article>
+  )
+}

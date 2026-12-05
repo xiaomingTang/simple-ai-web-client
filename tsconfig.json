@@ -1,16 +1,4 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true,
-    "esModuleInterop": true,
-    "types": ["node"],
-    "erasableSyntaxOnly": true,
-    "rewriteRelativeImportExtensions": true,
-    "skipLibCheck": true
-  },
-  "include": ["src"]
+  "files": [],
+  "references": [{ "path": "./web/tsconfig.json" }, { "path": "./server/tsconfig.json" }]
 }

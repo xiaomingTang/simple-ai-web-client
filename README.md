@@ -1,5 +1,13 @@
 # 简单 AI 对话 Web 项目
 
+## 目录结构
+
+- `web/`：React + TypeScript + Tailwind CSS 4 前端。
+- `server/`：Node.js API provider，负责读取密钥、调用 AI 服务和生产环境静态资源。
+- `dist/web/`、`dist/server/`：生产构建产物。
+- `biome.json`：统一格式化、导入排序和代码检查配置。
+- `.vscode/`：Biome、Tailwind CSS 和 TypeScript 编辑器配置。
+
 ## 使用
 
 1. 安装 Node.js 22.18 或更高版本。
@@ -32,6 +40,25 @@ API Key 只由服务端读取，不会发送到浏览器端。
 npm run dev
 ```
 
-开发模式会监听服务端文件变化并自动重启。AI 回复使用流式输出，会在内容生成过程中逐步显示。
-鼠标悬停在消息上可复制消息或编辑自己的消息；编辑会移除该消息及其后的对话。
+开发模式会同时启动 Vite 前端和 Node API provider，请访问 http://localhost:5173。修改前端代码时
+Vite 会热更新页面；修改服务端代码时 Node 会自动重启。API 会代理到 http://localhost:3000。
+生产模式访问 http://localhost:3000，不提供热更新。
+
+AI 回复使用流式输出，会在内容生成过程中逐步显示。
+鼠标悬停在消息上可复制用户或 AI 的消息，也可编辑自己的消息；编辑会移除该消息及其后的对话。
 输入框会随内容增高，最多显示 6 行；查看历史消息时，新的流式回复不会强制滚动到底部。
+
+## 代码检查
+
+```bash
+npm run check
+npm run lint
+npm run format
+```
+
+Biome 要求 `if`、循环等控制语句使用花括号，可通过 `npm run lint` 检查。
+
+Tailwind CSS 通过 `@tailwindcss/vite` 集成，样式入口为 `web/styles.css`，不再需要
+`tailwind.config.js` 或 `postcss.config.js`。
+内容区域宽度由主题变量 `--container-content` 控制，可通过 `w-content` 使用。
+颜色也在该文件中以用途定义，例如 `bg-primary`、`text-primary-foreground` 和 `border-input-border`。

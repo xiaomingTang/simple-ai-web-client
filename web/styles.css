@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --container-content: min(820px, calc(100% - 32px));
+
+  --color-background: #f1f5f9;
+  --color-surface: var(--color-white);
+  --color-surface-border: var(--color-slate-200);
+  --color-muted: var(--color-slate-100);
+  --color-muted-foreground: var(--color-slate-800);
+  --color-placeholder-foreground: var(--color-slate-400);
+  --color-action-foreground: var(--color-white);
+  --color-action: var(--color-slate-400);
+  --color-primary: var(--color-blue-600);
+  --color-primary-foreground: var(--color-white);
+  --color-primary-hover: var(--color-blue-700);
+  --color-destructive: var(--color-red-800);
+  --color-destructive-foreground: var(--color-white);
+  --color-input-border: var(--color-slate-300);
+  --color-focus: var(--color-blue-500);
+  --color-focus-ring: var(--color-blue-200);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-background);
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
