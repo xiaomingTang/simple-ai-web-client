@@ -3,7 +3,7 @@
 ## 目录结构
 
 - `web/`：React + TypeScript + Tailwind CSS 4 前端。
-- `server/`：Node.js API provider，负责读取密钥、调用 AI 服务和生产环境静态资源。
+- `server/`：Node.js API provider，负责代理 AI 请求和提供生产环境静态资源。
 - `dist/web/`、`dist/server/`：生产构建产物。
 - `biome.json`：统一格式化、导入排序和代码检查配置。
 - `.vscode/`：Biome、Tailwind CSS 和 TypeScript 编辑器配置。
@@ -11,17 +11,13 @@
 ## 使用
 
 1. 安装 Node.js 22.18 或更高版本。
-2. 复制 `.env.example` 为 `.env`，填入你的 OpenRouter API Key：
+2. 复制 `.env.example` 为 `.env`，配置 AI 服务地址：
 
    ```env
-   AI_API_KEY=你的OpenRouter密钥
    AI_BASE_URL=https://openrouter.ai/api/v1
-   AI_MODEL=openai/gpt-4o-mini
    PORT=3000
    ```
 
-   `AI_MODEL` 可以替换为 OpenRouter 支持的其他模型，例如
-   `deepseek/deepseek-chat` 或 `google/gemini-2.0-flash-001`。
 3. 安装依赖并启动：
 
    ```bash
@@ -30,9 +26,9 @@
    npm start
    ```
 
-4. 打开 http://localhost:3000。
+4. 打开 http://localhost:3000，点击右上角设置，填写 API Key 和 AI 模型并保存。
 
-API Key 只由服务端读取，不会发送到浏览器端。
+API Key 和模型仅保存在当前浏览器的本地存储中，不从服务端或环境变量读取。每次对话时，浏览器会将它们发送给服务端，服务端仅用于代理该次 AI 请求；远程部署时请使用 HTTPS，并注意同源脚本可以读取本地存储。
 
 开发时可以使用热重载：
 

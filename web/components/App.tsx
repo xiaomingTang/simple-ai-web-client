@@ -1,8 +1,12 @@
+import { SettingsIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useChatMessages } from '../hooks/use-chat-messages'
 import { cn } from '../utils/cn'
 import { isInputShortcut } from '../utils/keyboard'
+import { readSettings } from '../utils/settings'
 import { ChatMessage } from './chat-message'
+import { CornerButton } from './corner-button'
+import { openSettingsDialog } from './settings-dialog'
 
 export function App() {
   const { messages, sending, sendMessage, editMessage: restoreMessage } = useChatMessages()
@@ -77,6 +81,13 @@ export function App() {
           )}
           aria-live="polite"
         >
+          <CornerButton
+            aria-label="设置"
+            title="设置"
+            onClick={() => openSettingsDialog(readSettings())}
+          >
+            <SettingsIcon className="size-[1em]" aria-hidden="true" />
+          </CornerButton>
           {messages.length === 0 ? (
             <div className="pt-40 text-center text-placeholder-foreground">
               你好！输入消息开始对话。

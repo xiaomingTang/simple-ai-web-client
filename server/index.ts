@@ -1,42 +1,42 @@
-import { readFileSync } from 'node:fs'
+import './load-env.ts'
+
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
-
-type ChatMessage = {
-  role: 'user' | 'assistant' | 'system'
-  content: string
-}
+import { z } from 'zod'
+import { parseRequestBody, RequestBodyError } from './parse-request-body.ts'
 
 const root = process.cwd()
 const webDir = join(root, 'dist', 'web')
 
-function loadEnv(): void {
-  try {
-    const env = readFileSync(join(root, '.env'), 'utf8')
-    for (const line of env.split(/\r?\n/)) {
-      const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)\s*$/)
-      if (!match) {
-        continue
-      }
-      const [, key, rawValue] = match
-      if (process.env[key] === undefined) {
-        process.env[key] = rawValue.replace(/^(['"])(.*)\1$/, '$2')
-      }
-    }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-      throw error
-    }
-  }
-}
-
-loadEnv()
-
 const port = Number(process.env.PORT ?? 3000)
-const apiKey = process.env.AI_API_KEY
 const baseUrl = (process.env.AI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '')
-const model = process.env.AI_MODEL ?? 'gpt-4o-mini'
+
+const chatRequestSchema = z.object(
+  {
+    apiKey: z
+      .string({ error: '请先在设置中填写 API Key。' })
+      .trim()
+      .min(1, '请先在设置中填写 API Key。'),
+    model: z
+      .string({ error: '请先在设置中填写 AI 模型。' })
+      .trim()
+      .min(1, '请先在设置中填写 AI 模型。'),
+    messages: z
+      .array(
+        z.looseObject(
+          {
+            role: z.enum(['user', 'assistant', 'system'], { error: '消息格式不正确。' }),
+            content: z.string({ error: '消息格式不正确。' }),
+          },
+          { error: '消息格式不正确。' },
+        ),
+        { error: 'messages 必须是非空数组。' },
+      )
+      .min(1, 'messages 必须是非空数组。'),
+  },
+  { error: '请求体格式不正确。' },
+)
 
 function sendJson(
   response: import('node:http').ServerResponse,
@@ -49,47 +49,11 @@ function sendJson(
   response.end(JSON.stringify(body))
 }
 
-async function readBody(request: import('node:http').IncomingMessage): Promise<unknown> {
-  let body = ''
-  for await (const chunk of request) {
-    body += chunk
-  }
-  try {
-    return JSON.parse(body)
-  } catch {
-    throw new Error('请求体不是有效的 JSON')
-  }
-}
-
 async function handleChat(
   request: import('node:http').IncomingMessage,
   response: import('node:http').ServerResponse,
 ): Promise<void> {
-  if (!apiKey) {
-    sendJson(response, 500, {
-      error: '服务端未配置 AI_API_KEY，请先填写 .env 文件。',
-    })
-    return
-  }
-
-  const body = (await readBody(request)) as { messages?: unknown }
-  if (!Array.isArray(body.messages) || body.messages.length === 0) {
-    sendJson(response, 400, { error: 'messages 必须是非空数组。' })
-    return
-  }
-
-  const messages = body.messages.filter(
-    (message): message is ChatMessage =>
-      typeof message === 'object' &&
-      message !== null &&
-      ['user', 'assistant', 'system'].includes((message as ChatMessage).role) &&
-      typeof (message as ChatMessage).content === 'string',
-  )
-
-  if (messages.length !== body.messages.length) {
-    sendJson(response, 400, { error: '消息格式不正确。' })
-    return
-  }
+  const { apiKey, model, messages } = await parseRequestBody(request, chatRequestSchema)
 
   const upstream = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
@@ -205,6 +169,10 @@ const server = createServer(async (request, response) => {
     }
     sendJson(response, 405, { error: 'Method not allowed' })
   } catch (error) {
+    if (error instanceof RequestBodyError) {
+      sendJson(response, 400, { error: error.message })
+      return
+    }
     console.error(error)
     sendJson(response, 500, {
       error: error instanceof Error ? error.message : '服务器内部错误。',

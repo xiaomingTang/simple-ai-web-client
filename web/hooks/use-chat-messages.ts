@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { streamRequest } from '../api/stream-request'
+import { openSettingsDialog } from '../components/settings-dialog'
+import { readSettings } from '../utils/settings'
 
 type Role = 'user' | 'assistant'
 export type Message = { id: number; role: Role; content: string }
@@ -15,15 +18,26 @@ export function useChatMessages() {
     const userMessage = { id: nextId.current++, role: 'user' as const, content }
     const assistantId = nextId.current++
     const nextMessages = [...messages, userMessage]
-    setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '思考中…' }])
-    setSending(true)
 
     try {
+      let settings = readSettings()
+      if (!settings.apiKey.trim() || !settings.model.trim()) {
+        toast.error('请先在设置中填写 API Key 和 AI 模型。')
+        await openSettingsDialog(readSettings())
+        settings = readSettings()
+        if (!settings.apiKey.trim() || !settings.model.trim()) {
+          throw new Error('读取不到 API Key 或 AI 模型')
+        }
+      }
+      const { apiKey, model } = settings
+
+      setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '思考中…' }])
+      setSending(true)
       let assistantContent = ''
       const response = streamRequest('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages }),
+        body: JSON.stringify({ messages: nextMessages, apiKey, model }),
       })
       for await (const data of response) {
         if (data === '[DONE]') {
