@@ -144,7 +144,7 @@ export function App() {
             onKeyDown={(event) => {
               if (
                 event.key === 'Enter' &&
-                (event.ctrlKey || event.altKey) &&
+                (event.ctrlKey || event.altKey || event.metaKey) &&
                 !event.nativeEvent.isComposing
               ) {
                 event.preventDefault()
