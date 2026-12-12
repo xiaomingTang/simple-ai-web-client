@@ -9,9 +9,14 @@ export type Message = { id: number; role: Role; content: string }
 
 const initMessages: Message[] = [{ id: 0, role: 'assistant', content: '跟我聊聊吧' }]
 
+type EditUndo = {
+  messages: Message[]
+}
+
 export function useChatMessages() {
   const [messages, setMessages] = useState<Message[]>(initMessages)
   const [sending, setSending] = useState(false)
+  const [editUndo, setEditUndo] = useState<EditUndo | null>(null)
   const nextId = useRef(1)
   const activeRequest = useRef<AbortController | null>(null)
 
@@ -52,6 +57,7 @@ export function useChatMessages() {
 
       started = true
       setSending(true)
+      setEditUndo(null)
       setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '' }])
       onStart?.()
 
@@ -122,9 +128,28 @@ export function useChatMessages() {
     if (!message) {
       return
     }
+    setEditUndo({ messages })
     setMessages(messages.slice(0, index))
     return message.content
   }
 
-  return { messages, sending, sendMessage, retryMessage, stopMessage, editMessage }
+  function undoEdit() {
+    if (!editUndo) {
+      return false
+    }
+    setMessages(editUndo.messages)
+    setEditUndo(null)
+    return true
+  }
+
+  return {
+    messages,
+    sending,
+    canUndoEdit: editUndo !== null,
+    sendMessage,
+    retryMessage,
+    stopMessage,
+    editMessage,
+    undoEdit,
+  }
 }

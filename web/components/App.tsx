@@ -18,6 +18,8 @@ export function App() {
     retryMessage,
     stopMessage,
     editMessage: restoreMessage,
+    canUndoEdit,
+    undoEdit,
   } = useChatMessages()
   const [input, setInput] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -70,6 +72,13 @@ export function App() {
     }
     setInput(content)
     requestAnimationFrame(() => textarea.current?.focus())
+  }
+
+  function handleUndoEdit() {
+    if (undoEdit()) {
+      setInput('')
+      requestAnimationFrame(() => textarea.current?.focus())
+    }
   }
 
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
@@ -138,6 +147,23 @@ export function App() {
                 onRetry={() => void retryMessage(index)}
               />
             ))
+          )}
+          {canUndoEdit && (
+            <div
+              className="mx-auto my-4 flex w-fit items-center gap-2 text-sm text-placeholder-foreground"
+              role="status"
+            >
+              <span>已进入编辑模式，可撤销本次编辑</span>
+              <button
+                className="font-medium text-primary underline-offset-2 hover:underline focus-visible:underline"
+                type="button"
+                aria-label="撤销编辑"
+                title="撤销编辑"
+                onClick={handleUndoEdit}
+              >
+                撤销编辑
+              </button>
+            </div>
           )}
         </section>
       </main>
