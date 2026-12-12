@@ -186,6 +186,10 @@ const server = createServer(async (request, response) => {
       await handleChat(request, response)
       return
     }
+    if (request.method === 'GET' && pathname === '/api/health') {
+      sendJson(response, 200, { status: 'ok' })
+      return
+    }
     if (request.method === 'GET') {
       await serveStatic(pathname, response)
       return

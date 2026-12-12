@@ -1,5 +1,6 @@
-import { SettingsIcon, Square } from 'lucide-react'
+import { SettingsIcon, Square, WifiOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useBackendHealth } from '../hooks/use-backend-health'
 import { useChatMessages } from '../hooks/use-chat-messages'
 import { useClipboardModel } from '../hooks/use-clipboard-model'
 import { cn } from '../utils/cn'
@@ -22,6 +23,7 @@ export function App() {
   const textarea = useRef<HTMLTextAreaElement>(null)
   const messageContainer = useRef<HTMLElement>(null)
   const shouldAutoScroll = useRef(true)
+  const backendUnavailable = useBackendHealth()
 
   useClipboardModel()
 
@@ -85,6 +87,15 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-dvh w-content flex-col">
+      {backendUnavailable && (
+        <div
+          className="pointer-events-none fixed top-1 left-1 z-20 inline-flex size-7 items-center justify-center rounded-full bg-amber-100 text-amber-700 shadow-sm"
+          role="img"
+          aria-label="后端服务不可用"
+        >
+          <WifiOff className="size-4" aria-hidden="true" />
+        </div>
+      )}
       <main
         ref={messageContainer}
         className="min-h-0 flex-1 overflow-y-auto pt-4"
