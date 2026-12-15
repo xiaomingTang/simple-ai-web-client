@@ -4,10 +4,10 @@ import { streamRequest } from '../api/stream-request'
 import { openSettingsDialog } from '../components/settings-dialog'
 import { readSettings } from '../utils/settings'
 
-type Role = 'user' | 'assistant'
+type Role = 'user' | 'assistant' | 'system'
 export type Message = { id: number; role: Role; content: string }
 
-const initMessages: Message[] = [{ id: 0, role: 'assistant', content: '跟我聊聊吧' }]
+const initMessages: Message[] = [{ id: 0, role: 'system', content: '跟我聊聊吧' }]
 
 type EditUndo = {
   messages: Message[]
@@ -17,11 +17,23 @@ export function useChatMessages() {
   const [messages, setMessages] = useState<Message[]>(initMessages)
   const [sending, setSending] = useState(false)
   const [editUndo, setEditUndo] = useState<EditUndo | null>(null)
+  const [editingSystemMessageId, setEditingSystemMessageId] = useState<number | null>(null)
   const nextId = useRef(1)
   const activeRequest = useRef<AbortController | null>(null)
 
   async function sendMessage(content: string, onStart: () => void) {
     if (activeRequest.current) {
+      return
+    }
+    if (editingSystemMessageId !== null) {
+      setMessages((currentMessages) =>
+        currentMessages.map((message) =>
+          message.id === editingSystemMessageId ? { ...message, content } : message,
+        ),
+      )
+      setEditingSystemMessageId(null)
+      setEditUndo(null)
+      onStart()
       return
     }
     const userMessage = { id: nextId.current++, role: 'user' as const, content }
@@ -58,6 +70,7 @@ export function useChatMessages() {
       started = true
       setSending(true)
       setEditUndo(null)
+      setEditingSystemMessageId(null)
       setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '' }])
       onStart?.()
 
@@ -129,7 +142,11 @@ export function useChatMessages() {
       return
     }
     setEditUndo({ messages })
-    setMessages(messages.slice(0, index))
+    if (message.role === 'system') {
+      setEditingSystemMessageId(message.id)
+    } else {
+      setMessages(messages.slice(0, index))
+    }
     return message.content
   }
 
@@ -139,6 +156,7 @@ export function useChatMessages() {
     }
     setMessages(editUndo.messages)
     setEditUndo(null)
+    setEditingSystemMessageId(null)
     return true
   }
 

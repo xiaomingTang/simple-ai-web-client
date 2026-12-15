@@ -100,7 +100,7 @@ export function ChatMessage({
           message.role === 'user' && 'ml-auto',
         )}
       >
-        {message.role === 'user' && (
+        {(message.role === 'user' || message.role === 'system') && (
           <button
             className={cn(
               'inline-flex size-7 items-center justify-center p-2',
