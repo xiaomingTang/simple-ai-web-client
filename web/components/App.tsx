@@ -2,7 +2,6 @@ import { SettingsIcon, Square, WifiOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useBackendHealth } from '../hooks/use-backend-health'
 import { useChatMessages } from '../hooks/use-chat-messages'
-import { useClipboardModel } from '../hooks/use-clipboard-model'
 import { cn } from '../utils/cn'
 import { isInputShortcut } from '../utils/keyboard'
 import { readSettings } from '../utils/settings'
@@ -26,8 +25,6 @@ export function App() {
   const messageContainer = useRef<HTMLElement>(null)
   const shouldAutoScroll = useRef(true)
   const backendUnavailable = useBackendHealth()
-
-  useClipboardModel()
 
   useEffect(() => {
     textarea.current?.focus()

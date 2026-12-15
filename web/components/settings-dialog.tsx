@@ -11,11 +11,14 @@ import {
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { type Settings, saveSettings } from '../utils/settings'
+import { useClipboardModel } from '../hooks/use-clipboard-model'
 
 const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
   const modal = useModal()
   const [apiKey, setApiKey] = useState(initialSettings.apiKey)
   const [model, setModel] = useState(initialSettings.model)
+
+  useClipboardModel()
 
   function close() {
     modal.resolve()
