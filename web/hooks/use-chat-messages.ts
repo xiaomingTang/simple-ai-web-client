@@ -9,15 +9,10 @@ export type Message = { id: number; role: Role; content: string }
 
 const initMessages: Message[] = [{ id: 0, role: 'system', content: '跟我聊聊吧' }]
 
-type EditUndo = {
-  messages: Message[]
-}
-
 export function useChatMessages() {
   const [messages, setMessages] = useState<Message[]>(initMessages)
   const [sending, setSending] = useState(false)
-  const [editUndo, setEditUndo] = useState<EditUndo | null>(null)
-  const [editingSystemMessageId, setEditingSystemMessageId] = useState<number | null>(null)
+  const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
   const nextId = useRef(1)
   const activeRequest = useRef<AbortController | null>(null)
 
@@ -25,15 +20,24 @@ export function useChatMessages() {
     if (activeRequest.current) {
       return
     }
-    if (editingSystemMessageId !== null) {
-      setMessages((currentMessages) =>
-        currentMessages.map((message) =>
-          message.id === editingSystemMessageId ? { ...message, content } : message,
-        ),
-      )
-      setEditingSystemMessageId(null)
-      setEditUndo(null)
-      onStart()
+    if (editingMessageId !== null) {
+      const editingIndex = messages.findIndex((message) => message.id === editingMessageId)
+      const editingMessage = messages[editingIndex]
+      if (!editingMessage) {
+        return
+      }
+      if (editingMessage.role === 'system') {
+        setMessages((currentMessages) =>
+          currentMessages.map((message) =>
+            message.id === editingMessageId ? { ...message, content } : message,
+          ),
+        )
+        setEditingMessageId(null)
+        onStart()
+        return
+      }
+      const editedMessages = [...messages.slice(0, editingIndex), { ...editingMessage, content }]
+      await generateResponse(editedMessages, onStart)
       return
     }
     const userMessage = { id: nextId.current++, role: 'user' as const, content }
@@ -69,8 +73,7 @@ export function useChatMessages() {
 
       started = true
       setSending(true)
-      setEditUndo(null)
-      setEditingSystemMessageId(null)
+      setEditingMessageId(null)
       setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '' }])
       onStart?.()
 
@@ -141,33 +144,26 @@ export function useChatMessages() {
     if (!message) {
       return
     }
-    setEditUndo({ messages })
-    if (message.role === 'system') {
-      setEditingSystemMessageId(message.id)
-    } else {
-      setMessages(messages.slice(0, index))
-    }
+    setEditingMessageId(message.id)
     return message.content
   }
 
-  function undoEdit() {
-    if (!editUndo) {
+  function cancelEdit() {
+    if (editingMessageId === null) {
       return false
     }
-    setMessages(editUndo.messages)
-    setEditUndo(null)
-    setEditingSystemMessageId(null)
+    setEditingMessageId(null)
     return true
   }
 
   return {
     messages,
     sending,
-    canUndoEdit: editUndo !== null,
+    editingMessageId,
     sendMessage,
     retryMessage,
     stopMessage,
     editMessage,
-    undoEdit,
+    cancelEdit,
   }
 }

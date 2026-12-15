@@ -1,4 +1,4 @@
-import { Check, Copy, PencilLine, RotateCw } from 'lucide-react'
+import { Check, Copy, PencilLine, RotateCw, Undo2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Streamdown } from 'streamdown'
 import type { Message } from '../hooks/use-chat-messages'
@@ -45,7 +45,9 @@ export function ChatMessage({
   canRetry,
   sending,
   isAnimating,
+  isEditing,
   onEdit,
+  onCancelEdit,
   onRetry,
 }: {
   message: Message
@@ -53,7 +55,9 @@ export function ChatMessage({
   canRetry: boolean
   sending: boolean
   isAnimating: boolean
+  isEditing: boolean
   onEdit: () => void
+  onCancelEdit: () => void
   onRetry: () => void
 }) {
   return (
@@ -97,25 +101,11 @@ export function ChatMessage({
           message.role === 'user' ? 'mr-1' : 'ml-1',
           'rounded opacity-0 transition-opacity',
           'group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100',
+          isEditing && 'opacity-100',
           message.role === 'user' && 'ml-auto',
+          message.role === 'user' && 'flex-row-reverse',
         )}
       >
-        {(message.role === 'user' || message.role === 'system') && (
-          <button
-            className={cn(
-              'inline-flex size-7 items-center justify-center p-2',
-              'rounded bg-surface',
-              'hover:bg-action focus-visible:bg-action hover:text-action-foreground focus-visible:text-action-foreground',
-            )}
-            type="button"
-            aria-label="编辑消息"
-            title="编辑消息"
-            onClick={onEdit}
-            disabled={sending}
-          >
-            <PencilLine className="size-4" aria-hidden="true" />
-          </button>
-        )}
         {message.content && <CopyButton content={message.content} />}
         {canRetry && (
           <button
@@ -132,6 +122,36 @@ export function ChatMessage({
             disabled={sending}
           >
             <RotateCw className="size-4" aria-hidden="true" />
+          </button>
+        )}
+        {isEditing && (
+          <button
+            className={cn(
+              'inline-flex size-7 items-center justify-center p-2',
+              'rounded bg-action text-action-foreground',
+            )}
+            type="button"
+            aria-label="取消编辑"
+            title="取消编辑"
+            onClick={onCancelEdit}
+          >
+            <Undo2 className="size-4" aria-hidden="true" />
+          </button>
+        )}
+        {!isEditing && (message.role === 'user' || message.role === 'system') && (
+          <button
+            className={cn(
+              'inline-flex size-7 items-center justify-center p-2',
+              'rounded bg-surface',
+              'hover:bg-action focus-visible:bg-action hover:text-action-foreground focus-visible:text-action-foreground',
+            )}
+            type="button"
+            aria-label="编辑消息"
+            title="编辑消息"
+            onClick={onEdit}
+            disabled={sending}
+          >
+            <PencilLine className="size-4" aria-hidden="true" />
           </button>
         )}
       </div>

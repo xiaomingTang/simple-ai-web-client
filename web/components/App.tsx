@@ -13,12 +13,12 @@ export function App() {
   const {
     messages,
     sending,
+    editingMessageId,
     sendMessage,
     retryMessage,
     stopMessage,
     editMessage: restoreMessage,
-    canUndoEdit,
-    undoEdit,
+    cancelEdit,
   } = useChatMessages()
   const [input, setInput] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -71,8 +71,8 @@ export function App() {
     requestAnimationFrame(() => textarea.current?.focus())
   }
 
-  function handleUndoEdit() {
-    if (undoEdit()) {
+  function handleCancelEdit() {
+    if (cancelEdit()) {
       setInput('')
       requestAnimationFrame(() => textarea.current?.focus())
     }
@@ -90,6 +90,8 @@ export function App() {
     })
     textarea.current?.focus({ preventScroll: true })
   }
+
+  const submitButtonText = editingMessageId !== null ? '更新' : '发送'
 
   return (
     <div className="mx-auto flex h-dvh w-content flex-col">
@@ -140,27 +142,12 @@ export function App() {
                 isAnimating={
                   sending && index === messages.length - 1 && message.role === 'assistant'
                 }
+                isEditing={message.id === editingMessageId}
                 onEdit={() => editMessage(index)}
+                onCancelEdit={handleCancelEdit}
                 onRetry={() => void retryMessage(index)}
               />
             ))
-          )}
-          {canUndoEdit && (
-            <div
-              className="mx-auto my-4 flex w-fit items-center gap-2 text-sm text-placeholder-foreground"
-              role="status"
-            >
-              <span>已进入编辑模式，可撤销本次编辑</span>
-              <button
-                className="font-medium text-primary underline-offset-2 hover:underline focus-visible:underline"
-                type="button"
-                aria-label="撤销编辑"
-                title="撤销编辑"
-                onClick={handleUndoEdit}
-              >
-                撤销编辑
-              </button>
-            </div>
           )}
         </section>
       </main>
@@ -197,8 +184,8 @@ export function App() {
               'hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60',
             )}
             type={sending ? 'button' : 'submit'}
-            aria-label={sending ? '停止生成' : '发送'}
-            title={sending ? '停止生成' : '发送'}
+            aria-label={sending ? '停止生成' : submitButtonText}
+            title={sending ? '停止生成' : submitButtonText}
             onClick={
               sending
                 ? (event) => {
@@ -208,7 +195,7 @@ export function App() {
                 : undefined
             }
           >
-            {sending ? <Square className="size-4 fill-current" aria-hidden="true" /> : '发送'}
+            {sending ? <Square className="size-4 fill-current" aria-hidden="true" /> : submitButtonText}
           </button>
         </form>
       </footer>
