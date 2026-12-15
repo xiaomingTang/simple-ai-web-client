@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import toast, { Toast } from 'react-hot-toast'
+import toast, { type Toast } from 'react-hot-toast'
 import { isLikelyModel } from '../utils/model'
 import { readSettings, saveSettings } from '../utils/settings'
 
@@ -40,6 +40,7 @@ export function useClipboardModel() {
 
   useEffect(() => {
     let active = true
+    let toastId: string | null = null
 
     async function checkClipboard() {
       if (!navigator.clipboard?.readText) {
@@ -58,7 +59,10 @@ export function useClipboardModel() {
         }
 
         lastSuggestedModel.current = candidate
-        toast((toastItem) => <NotifyModel candidate={candidate} toastItem={toastItem} />)
+        if (toastId) {
+          toast.dismiss(toastId)
+        }
+        toastId = toast((toastItem) => <NotifyModel candidate={candidate} toastItem={toastItem} />)
       } catch {
         // Clipboard access may be denied by browser permissions or an insecure context.
       }
@@ -77,6 +81,9 @@ export function useClipboardModel() {
       active = false
       window.removeEventListener('focus', checkWhenVisible)
       document.removeEventListener('visibilitychange', checkWhenVisible)
+      if (toastId) {
+        toast.dismiss(toastId)
+      }
     }
   }, [])
 }
