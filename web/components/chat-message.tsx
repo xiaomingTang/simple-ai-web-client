@@ -133,6 +133,7 @@ export function ChatMessage({
             type="button"
             aria-label="取消编辑"
             title="取消编辑"
+            onPointerDown={(event) => event.preventDefault()}
             onClick={onCancelEdit}
           >
             <Undo2 className="size-4" aria-hidden="true" />
@@ -148,6 +149,7 @@ export function ChatMessage({
             type="button"
             aria-label="编辑消息"
             title="编辑消息"
+            onPointerDown={(event) => event.preventDefault()}
             onClick={onEdit}
             disabled={sending}
           >
