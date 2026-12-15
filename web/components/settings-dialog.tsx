@@ -46,17 +46,19 @@ const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
       onClose={close}
       slotProps={{ transition: { onExited: () => modal.remove() } }}
       fullWidth
-      maxWidth="sm"
+      maxWidth="xs"
       aria-labelledby="settings-title"
     >
       <form onSubmit={save}>
-        <DialogTitle id="settings-title">设置</DialogTitle>
-        <DialogContent>
+        <DialogTitle id="settings-title" sx={{ px: 3, pt: 2, pb: 1 }}>
+          设置
+        </DialogTitle>
+        <DialogContent sx={{ px: 3, py: 0 }}>
           <TextField
             autoFocus
             fullWidth
             size="small"
-            margin="normal"
+            margin="dense"
             label="API Key"
             type="password"
             autoComplete="off"
@@ -76,7 +78,7 @@ const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
             fullWidth
             size="small"
             required
-            margin="normal"
+            margin="dense"
             label="AI 模型"
             helperText={
               <Link href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">
@@ -87,7 +89,7 @@ const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
             onChange={(event) => setModel(event.target.value)}
           />
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ px: 3, pb: 1.5, pt: 0 }}>
           <Button onClick={close}>取消</Button>
           <Button type="submit" variant="contained">
             保存
