@@ -40,13 +40,15 @@ export function useClipboardModel() {
 
   useEffect(() => {
     let active = true
+    let checking = false
     let toastId: string | null = null
 
     async function checkClipboard() {
-      if (!navigator.clipboard?.readText) {
+      if (checking || !navigator.clipboard?.readText) {
         return
       }
 
+      checking = true
       try {
         const candidate = (await navigator.clipboard.readText()).trim()
         if (
@@ -65,6 +67,8 @@ export function useClipboardModel() {
         toastId = toast((toastItem) => <NotifyModel candidate={candidate} toastItem={toastItem} />)
       } catch {
         // Clipboard access may be denied by browser permissions or an insecure context.
+      } finally {
+        checking = false
       }
     }
 
