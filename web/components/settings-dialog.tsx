@@ -10,8 +10,8 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { type Settings, saveSettings } from '../utils/settings'
 import { useClipboardModel } from '../hooks/use-clipboard-model'
+import { type Settings, saveSettings } from '../utils/settings'
 
 const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
   const modal = useModal()
