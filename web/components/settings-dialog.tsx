@@ -93,21 +93,22 @@ const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
             }
             slotProps={{
               input: {
-                endAdornment: suggestedModel ? (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label={`粘贴模型 ${suggestedModel}`}
-                      title={`粘贴 ${suggestedModel}`}
-                      edge="end"
-                      onClick={() => {
-                        setModel(suggestedModel)
-                        setSuggestedModel(null)
-                      }}
-                    >
-                      <ClipboardPaste size={18} aria-hidden="true" />
-                    </IconButton>
-                  </InputAdornment>
-                ) : undefined,
+                endAdornment:
+                  suggestedModel && suggestedModel !== model ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={`粘贴模型 ${suggestedModel}`}
+                        title={`粘贴 ${suggestedModel}`}
+                        edge="end"
+                        onClick={() => {
+                          setModel(suggestedModel)
+                          setSuggestedModel(null)
+                        }}
+                      >
+                        <ClipboardPaste size={18} aria-hidden="true" />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : undefined,
               },
             }}
             value={model}
