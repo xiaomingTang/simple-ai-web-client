@@ -5,9 +5,12 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
+  InputAdornment,
   Link,
   TextField,
 } from '@mui/material'
+import { ClipboardPaste } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useClipboardModel } from '../hooks/use-clipboard-model'
@@ -18,7 +21,7 @@ const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
   const [apiKey, setApiKey] = useState(initialSettings.apiKey)
   const [model, setModel] = useState(initialSettings.model)
 
-  useClipboardModel()
+  const { suggestedModel, setSuggestedModel } = useClipboardModel()
 
   function close() {
     modal.resolve()
@@ -88,6 +91,25 @@ const SettingsDialog = NiceModal.create((initialSettings: Settings) => {
                 浏览可用模型
               </Link>
             }
+            slotProps={{
+              input: {
+                endAdornment: suggestedModel ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label={`粘贴模型 ${suggestedModel}`}
+                      title={`粘贴 ${suggestedModel}`}
+                      edge="end"
+                      onClick={() => {
+                        setModel(suggestedModel)
+                        setSuggestedModel(null)
+                      }}
+                    >
+                      <ClipboardPaste size={18} aria-hidden="true" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined,
+              },
+            }}
             value={model}
             onChange={(event) => setModel(event.target.value)}
           />
