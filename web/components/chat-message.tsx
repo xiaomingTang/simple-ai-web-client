@@ -4,6 +4,7 @@ import { Streamdown } from 'streamdown'
 import type { Message } from '../hooks/use-chat-messages'
 import { useCopy } from '../hooks/use-copy'
 import { cn } from '../utils/cn'
+import { SystemPromptPicker } from './system-prompt-picker'
 
 function CopyButton({ content }: { content: string }) {
   const { copy, isCopy } = useCopy()
@@ -49,6 +50,7 @@ export function ChatMessage({
   onEdit,
   onCancelEdit,
   onRetry,
+  onSystemPromptSelect,
 }: {
   message: Message
   thinking: boolean
@@ -59,6 +61,7 @@ export function ChatMessage({
   onEdit: () => void
   onCancelEdit: () => void
   onRetry: () => void
+  onSystemPromptSelect: (content: string) => void
 }) {
   return (
     <article
@@ -155,6 +158,9 @@ export function ChatMessage({
           >
             <PencilLine className="size-4" aria-hidden="true" />
           </button>
+        )}
+        {message.role === 'system' && !isEditing && (
+          <SystemPromptPicker disabled={sending} onSelect={onSystemPromptSelect} />
         )}
       </div>
     </article>

@@ -156,6 +156,18 @@ export function useChatMessages() {
     return true
   }
 
+  function setSystemPrompt(content: string) {
+    if (activeRequest.current || !content.trim()) {
+      return
+    }
+    setMessages((currentMessages) =>
+      currentMessages.map((message, index) =>
+        index === 0 && message.role === 'system' ? { ...message, content } : message,
+      ),
+    )
+    setEditingMessageId(null)
+  }
+
   return {
     messages,
     sending,
@@ -165,5 +177,6 @@ export function useChatMessages() {
     stopMessage,
     editMessage,
     cancelEdit,
+    setSystemPrompt,
   }
 }

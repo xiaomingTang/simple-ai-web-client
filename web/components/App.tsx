@@ -19,6 +19,7 @@ export function App() {
     stopMessage,
     editMessage: restoreMessage,
     cancelEdit,
+    setSystemPrompt,
   } = useChatMessages()
   const [input, setInput] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -146,6 +147,7 @@ export function App() {
                 onEdit={() => editMessage(index)}
                 onCancelEdit={handleCancelEdit}
                 onRetry={() => void retryMessage(index)}
+                onSystemPromptSelect={setSystemPrompt}
               />
             ))
           )}
