@@ -195,7 +195,11 @@ export function App() {
                 : undefined
             }
           >
-            {sending ? <Square className="size-4 fill-current" aria-hidden="true" /> : submitButtonText}
+            {sending ? (
+              <Square className="size-4 fill-current" aria-hidden="true" />
+            ) : (
+              submitButtonText
+            )}
           </button>
         </form>
       </footer>
